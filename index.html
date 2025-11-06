@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AED Python + Flask</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Análise Exploratória de Dados: Python em Ação</h1>
+        <p>Resultados processados pelo script Python (Flask) e visualizados com HTML/CSS/Chart.js.</p>
+    </header>
+
+    <main>
+        <section id="resumo">
+            <h2>📈 Métricas Chave</h2>
+            <div id="cards-container">
+                <div class="card">
+                    <strong>{{ dados.total_amostra }}</strong>
+                    <p>Participantes</p>
+                </div>
+                <div class="card destaque-verde">
+                    <strong>{{ dados.media_sono_h }}h</strong>
+                    <p>Média de Sono por Noite</p>
+                </div>
+                <div class="card destaque-azul">
+                    <strong>{{ dados.percentual_ativo }}%</strong>
+                    <p>Ativos (≥ 3h Exercício/sem)</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="grafico">
+            <h2>🏃 Distribuição Semanal de Exercício</h2>
+            <div class="grafico-container">
+                <canvas id="graficoExercicios"></canvas>
+            </div>
+        </section>
+
+        <section id="insights">
+            <h2>💡 Insights da Análise</h2>
+            <ul>
+                {% for insight in dados.insights %}
+                    <li>{{ insight }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>Backend: Python/Flask | Frontend: HTML/CSS | Visualização: Chart.js</p>
+    </footer>
+
+    <script>
+        // Dados injetados do Python via Flask
+        const dadosGrafico = JSON.parse('{{ dados.distribuicao_exercicio | tojson }}');
+        
+        const labels = dadosGrafico.map(d => d.label);
+        const valores = dadosGrafico.map(d => d.valor);
+
+        const ctx = document.getElementById('graficoExercicios').getContext('2d');
+        
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Pessoas',
+                    data: valores,
+                    backgroundColor: [
+                        '#e74c3c', // Sedentário (Vermelho)
+                        '#f39c12', // Baixo (Laranja)
+                        '#3498db', // Moderado (Azul)
+                        '#2ecc71'  // Alto (Verde)
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

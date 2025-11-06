@@ -1,0 +1,42 @@
+# app.py
+from flask import Flask, render_template
+
+app = Flask(__name__)
+
+# --- Simulação da Análise Exploratória de Dados (AED) em Python ---
+def realizar_analise_saude():
+    # Dados de exemplo gerados pelo Python (simulando a saída de Pandas)
+    dados_aed = {
+        'total_amostra': 650,
+        'media_sono_h': 6.9,
+        'percentual_ativo': 55.4, # Pessoas que fazem > 3h de exercício/semana
+        
+        # Distribuição de Exercício (para gráfico)
+        'distribuicao_exercicio': [
+            {'label': 'Sedentário (0h)', 'valor': 150},
+            {'label': 'Baixo (1-3h)', 'valor': 140},
+            {'label': 'Moderado (4-6h)', 'valor': 210},
+            {'label': 'Alto (7+h)', 'valor': 150},
+        ],
+        
+        # Insights Chave
+        'insights': [
+            "Apenas 55.4% da amostra atinge o nível de atividade física recomendado pela OMS.",
+            "A média de sono de 6.9h está abaixo das 7h-9h ideais, sugerindo uma crise de sono na amostra.",
+            "O grupo com nível de exercício 'Moderado' (4-6h) tem a menor média de estresse reportada."
+        ]
+    }
+    return dados_aed
+
+@app.route('/')
+def index():
+    # Chama a função de análise de dados
+    resultados = realizar_analise_saude()
+    
+    # Renderiza o template 'index.html', passando os dados de Python para o HTML
+    return render_template('index.html', dados=resultados)
+
+if __name__ == '__main__':
+    # Você precisará instalar o Flask: pip install Flask
+    # Coloque este arquivo e a pasta 'templates' no mesmo diretório.
+    app.run(debug=True)
